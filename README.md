@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frameby
 
-## Getting Started
+Frameby is a storyboard studio for directing keyframes and variants, reusing approved visual references, and turning a storyboard into a playable animatic. It uses Next.js App Router, Zustand, TanStack Query, shadcn/ui, and Better Auth.
 
-First, run the development server:
+## Run locally
 
-```bash
+Use Node.js 24.15 or later.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The sample board and local editing work without an account. Workspaces save in this browser’s IndexedDB. To move a board from the standalone HTML app, export a Frameby JSON project there, then use **Switch project → Import project** in the new app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Accounts and backups
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local`, set `BETTER_AUTH_SECRET` to the output of `openssl rand -base64 32`, and set `BETTER_AUTH_URL` to the URL you use to open the app. Restart the server, then open **Workspace account** to register or sign in.
 
-## Learn More
+**Back up workspace** saves projects and the reference library to your account. **Restore** replaces the workspace in this browser after confirmation. Account backups are explicit and limited to 32 MB. Local edits still save automatically. The server initializes SQLite on first account use. Set `FRAMEBY_DB_PATH` to place the database on a persistent writable volume when deploying.
 
-To learn more about Next.js, take a look at the following resources:
+## AI generation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open **OpenRouter settings** and enter an API key to use it for the current tab. Model defaults come from the `OPENROUTER_*_MODEL` environment variables. Settings can override the defaults for this browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To use a server key, set `OPENROUTER_API_KEY` in `.env.local`, sign in, then copy your account ID from **Workspace account → Account ID for server API access** into `OPENROUTER_OWNER_ID`. Restart the server. Only that account can use the server key. A key entered in the browser overrides it for that tab.
 
-## Deploy on Vercel
+Compatible renderers can receive actual reference images. Text-only renderers receive a generated shot brief. Video generation requires a configured video model. OpenRouter model availability and billing depend on your account.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The studio keeps browser WebMCP support for reading the active board and selecting a node when the browser exposes the API.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Checks
+
+```sh
+npm run lint
+npm run build
+```
