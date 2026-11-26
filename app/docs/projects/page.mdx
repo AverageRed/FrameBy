@@ -1,0 +1,80 @@
+export const metadata = { title: "Projects and templates", description: "Organize storyboards, folders, references, and starter templates in Frameby." };
+
+<PageHeader
+  eyebrow="Make a storyboard"
+  title="Projects and templates"
+  lede="A project is one storyboard. This page explains how to create, organize, import, and copy them."
+/>
+
+## Create a project
+
+Click **New project** in the dashboard sidebar, or use the project menu inside the editor. You can:
+
+- create a blank project;
+- start from one of the five built-in examples;
+- start from a template you saved yourself;
+- import a `.frameby.json` project file;
+- turn a script into shots with **Import script**.
+
+Give the project a name and choose a folder. The new project opens immediately.
+
+<Screenshot
+  src="/docs/images/new-project.webp"
+  alt="Starter templates available when creating a Frameby project"
+  width={2400}
+  height={1650}
+  caption="Built-in templates. Each one includes images, so you can explore the editor before connecting any AI model."
+/>
+
+## The built-in templates
+
+| Template | What it demonstrates |
+| --- | --- |
+| The Hollow Signal | A short-film sequence with a mood reference, voiceover, vertical takes, and an HTML trailer. |
+| Aura S1 · Product Launch | A product board with locked Product and Style references, a macro shot, a daylight variant, and an animated end-card. |
+| Kira · Character Continuity | One character across wide, close, and low angles, plus a Dutch-angle variant. |
+| 9:16 Viral Hook Ad | A vertical board with two hook options, a product reference, voiceover, and a call-to-action frame. |
+| Nova OS · Motion Launch | Animated HTML title cards, story beats, a style reference, and voiceover. |
+
+Templates are copied when you use them. Editing a project never changes the template.
+
+## Find and organize projects
+
+The left sidebar lists projects and folders. Click a folder to see only its projects. Use the arrow beside a folder to expand its tree. Above the project cards you can:
+
+- search by name;
+- filter by “with cover”, “without cover”, or “with shots”;
+- sort by recent, oldest, name, or shot count;
+- switch between card and list views.
+
+Use the three-dot button on a card to **Rename**, **Duplicate**, **Move to folder**, **Save as template**, or **Delete** it. The same menu is available for folders. When you duplicate a project you can choose whether to keep connected references and whether to clear existing renders.
+
+<Callout kind="important" title="Deleting is immediate">
+  There is no trash bin. If a project matters, export a project backup first with **Export → Project backup (.frameby.json)** or use **Back up workspace** in your account.
+</Callout>
+
+<Screenshot
+  src="/docs/images/dashboard.webp"
+  alt="The Frameby dashboard showing projects, folders, search, filters, and starter templates"
+  width={2400}
+  height={1650}
+  caption="The dashboard. Folders appear in the sidebar and above the cards; filters and sorting sit above the project list."
+/>
+
+## Import a script
+
+**Import script** turns pasted or uploaded text into a draft storyboard. Frameby splits the text into shots and fills in a title and a starting prompt for each one. You still review and edit every shot; the import is a head start, not a finished board.
+
+## Import and export a project file
+
+**Import JSON** accepts a `.frameby.json` file exported from Frameby. The file contains the shots, links, timeline, graph positions, and plot board. Media can be embedded as data URLs or stored in your media directory.
+
+To move a whole workspace between machines, use the account backup described in [Accounts and backups](/docs/accounts). A project file moves one board; an account backup moves projects, folders, settings, and the reference library together.
+
+## Save your own template
+
+Inside a project, open the project menu and choose **Save as template**. You can also use **Save as template** from a project card’s three-dot menu. Templates appear under **My Templates** in the dashboard and in the template gallery. They are useful when you have a camera style, set of references, or shot rhythm you want to reuse.
+
+## Next
+
+Continue to [Shots, takes, and variants](/docs/shots) to learn what is inside a project.

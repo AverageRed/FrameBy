@@ -1,21 +1,24 @@
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { betterAuth } from "better-auth";
+import { username } from "better-auth/plugins/username";
+import { signupDisabled } from "./workspace-lock";
+import type { Pool } from "pg";
+import { ensureStudioSchema } from "./db";
 
-function configureAuth(database: DatabaseSync, baseURL: string, secret: string) {
+function configureAuth(pool: Pool, baseURL: string, secret: string) {
   return betterAuth({
-    database,
+    database: pool,
     baseURL,
     secret,
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, disableSignUp: signupDisabled() },
+    rateLimit: { enabled: !/^(1|true)$/i.test(process.env.FRAMEBY_DISABLE_AUTH_RATE_LIMIT ?? "") },
+    plugins: [username()],
     appName: "Frameby",
   });
 }
 
 type AuthDatabase = {
   auth: ReturnType<typeof configureAuth>;
-  database: DatabaseSync;
+  pool: Pool;
 };
 
 let initialization: Promise<AuthDatabase> | undefined;
@@ -26,26 +29,10 @@ export function getAuthDatabase() {
   if (!secret || secret.length < 32 || !baseURL) return undefined;
 
   initialization ??= (async () => {
-    const path = resolve(/* turbopackIgnore: true */ process.env.FRAMEBY_DB_PATH ?? ".frameby/frameby.sqlite");
-    mkdirSync(dirname(path), { recursive: true });
-    const database = new DatabaseSync(path);
-    try {
-      database.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
-      const auth = configureAuth(database, baseURL, secret);
-      await (await auth.$context).runMigrations();
-      database.exec(`
-        CREATE TABLE IF NOT EXISTS workspace_backup (
-          user_id TEXT PRIMARY KEY,
-          revision INTEGER NOT NULL,
-          saved_at TEXT NOT NULL,
-          snapshot TEXT NOT NULL
-        )
-      `);
-      return { auth, database };
-    } catch (error) {
-      database.close();
-      throw error;
-    }
+    const pool = await ensureStudioSchema();
+    const auth = configureAuth(pool, baseURL, secret);
+    await (await auth.$context).runMigrations();
+    return { auth, pool };
   })().catch((error) => {
     initialization = undefined;
     throw error;

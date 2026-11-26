@@ -1,0 +1,94 @@
+export const metadata = { title: "Rendering and models", description: "Understand the pre-render plan, prompt preparation, model choices, cost estimates, and render receipts." };
+
+<PageHeader
+  eyebrow="Generate media"
+  title="Rendering and models"
+  lede="Pressing Generate does more than send a prompt. Frameby first builds a plan you can read. This page explains each part of that plan and what happens after you submit."
+/>
+
+## The pre-render plan
+
+Open any shot and find **Pre-render plan** in the inspector. It has three sections.
+
+**Text model inputs** says whether a text model is used at all, which images it will see, and whether an exact prompt is ready. If the renderer accepts the shot brief directly, Frameby may skip a separate prompt-writing step. Otherwise **Prepare prompt** asks the text model to write a production prompt from your shot fields and references. That prompt is cached for submission. When the shot, an image, or the model changes, it is marked stale and you can refresh it.
+
+**Renderer inputs** lists every reference that will be sent to the image or video model, its role, and how it will be used. A reference can be attached, downgraded to a text description, or omitted if the model cannot accept images. Warnings explain why. The model's reference capacity is shown beside the section title when it is known.
+
+**Output & cost** shows the requested and effective aspect ratio, video duration and resolution, HTML token bindings, and a cost estimate from the model’s listed price. If price data is unavailable, Frameby says so instead of guessing.
+
+<Screenshot
+  src="/docs/images/render-plan.webp"
+  alt="The Frameby pre-render plan showing text model inputs, renderer inputs, and output cost"
+  width={453}
+  height={1037}
+  caption="The pre-render plan in a shot inspector. It is the last place to check what will be sent before spending anything."
+  narrow
+/>
+
+If the plan says **Blocked**, fix the listed problem first. Common fixes are offered as buttons inside the plan, such as switching to a model that accepts references or relaxing a policy.
+
+## Model roles
+
+Frameby uses up to five model settings. You can find them in **Settings → Models** and **Settings → Voice**.
+
+| Setting | Used for |
+| --- | --- |
+| Image model | Stills, variants, sketches, and turnaround views |
+| Text and vision model | Prompt preparation and other text work |
+| Comparison vision model | Compare Takes, Compare Cut, and scoring, which need images and JSON-mode output |
+| Video model | Motion generation |
+| Speech model | Voiceover, either through the compatible endpoint or ElevenLabs |
+
+Model names come from `AI_*_MODEL` environment variables. Older `OPENROUTER_*_MODEL` variables still work as fallbacks. Values you save in settings are shared across the workspace and stored in PostgreSQL.
+
+<Screenshot
+  src="/docs/images/settings-models.webp"
+  alt="Frameby Studio and Provider Settings showing model fields and batch controls"
+  width={2400}
+  height={1500}
+  caption="Model settings. Changes here apply to the shared workspace. Batch budget and concurrency are on this tab too."
+/>
+
+## What gets sent
+
+Frameby does not send the whole board. It sends the shot prompt, camera and ratio guidance, the active generation skills, and the stills connected to that shot. Reference roles turn into short written rules such as “preserve the product silhouette” or “carry over the location geometry.”
+
+A renderer that accepts images receives the actual stills. A text-only renderer receives a written shot brief instead. That difference is why the same prompt can produce very different results on different models. Read the **Renderer inputs** section of the plan before comparing models.
+
+For video, Frameby can use start and end frames, visual references, or prompt only. Choose the mode in the shot inspector. If your model cannot use frame inputs, the plan tells you what it will do instead.
+
+## Submit and follow the job
+
+After you click Generate, the job appears in a counter in the top bar. Click it to see running jobs and jump to a shot. Image and speech requests usually finish in one step. Video requests create a provider job ID that Frameby polls; you can leave the page and come back, and the job can resume.
+
+Each result becomes a variant under the keyframe. The original shot stays unchanged until you approve a take.
+
+## Receipts and spend
+
+**Receipts** in the inspector records what was sent and what came back: model IDs, the final prompt, reference list, request IDs, reported cost, timing, and any comparison scores. The spend ledger adds those costs by group, shot, and mode. Mock renders are recorded but do not add cost.
+
+**Compare models** runs the same frozen input against several models and opens the results in Compare takes. It is useful for choosing a default model without guessing.
+
+## Batches and limits
+
+The 3x and 5x buttons beside Generate create several variants from one shot. The timeline’s Batch menu works across a whole group. Two settings control batch work:
+
+- **Batch budget USD** stops a batch when the estimated cost would pass the limit. Leave it empty for no limit.
+- **Batch concurrency** sets how many jobs may run at once, from 1 to 5.
+
+Frameby checks the budget before submitting. If the estimate is over the limit, nothing is sent.
+
+## If a render fails
+
+Read the error message in the inspector or job list. Then check:
+
+1. The model name exists on your endpoint and is enabled for the kind of media you want.
+2. Your key has access and enough credit.
+3. The model supports the references and aspect ratio in the plan.
+4. For video, the provider job ID still exists and can be polled.
+
+More detail is in [Troubleshooting](/docs/troubleshooting).
+
+## Next
+
+Continue to [AI providers and keys](/docs/ai-providers) to set up the endpoint that does the work.

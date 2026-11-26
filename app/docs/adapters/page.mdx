@@ -1,0 +1,76 @@
+export const metadata = { title: "ComfyUI, Fal, and Replicate", description: "Connect local and hosted image, video, and speech adapters to Frameby." };
+
+<PageHeader
+  eyebrow="Generate media"
+  title="Adapters for images, video, and speech"
+  lede="An adapter is a server-side connection to a generation service. Add one when you want to render with your own ComfyUI workflows, a hosted provider, or a custom backend."
+/>
+
+## Add an adapter
+
+Open **Settings → Adapters**. Fill in:
+
+- **Adapter type** — ComfyUI, Fal, Replicate, ElevenLabs TTS, or Custom.
+- **Display name** — what you want to call it.
+- **Endpoint URL** — required for ComfyUI and local services.
+- **API key environment variable** — the name of a server variable holding the token.
+- **ComfyUI workflow** — an API-format workflow JSON for ComfyUI.
+
+Click **+ Add adapter**, then **Save settings**. The adapter appears in the list with a checkbox so you can turn it off without deleting it. Its models become available in Render Plan and in the model settings.
+
+<Screenshot
+  src="/docs/images/settings-adapters.webp"
+  alt="Frameby Adapters settings with ComfyUI, Fal, Replicate, and ElevenLabs adapter options"
+  width={2400}
+  height={1500}
+  caption="The Adapters tab. Adapters can be enabled or disabled independently, and each one adds its models to the render plan."
+/>
+
+## Provider details
+
+| Adapter | What it gives you | What you need |
+| --- | --- | --- |
+| ComfyUI | Local image and video workflows | A reachable ComfyUI server and an API-format workflow |
+| Fal | FLUX Kontext image editing with one reference, Kling 2.1 Pro video | `FAL_KEY` on the server |
+| Replicate | FLUX 1.1 Pro images with an optional composition reference | `REPLICATE_API_TOKEN` on the server |
+| ElevenLabs TTS | `elevenlabs/eleven_multilingual_v2` and other ElevenLabs voices | `ELEVENLABS_API_KEY` and a voice ID in the shot inspector |
+| Custom | Anything your own code supports | A `RenderProviderAdapter` registered by ID during server startup |
+
+Hosted providers read their tokens from the server environment. To use a different token for one adapter, set **API key environment variable** to a variable with the same prefix, for example `FAL_KEY_STUDIO`, and pass that variable into the app container. In Docker, add it to the service’s environment.
+
+## ComfyUI setup
+
+Export your workflow in **API format**, not the editor format, and paste the JSON into the adapter form. Replace the inputs you want Frameby to fill with tokens:
+
+| Token | Becomes |
+| --- | --- |
+| `{{PROMPT}}` | The final production prompt |
+| `{{SEED}}` | The render seed |
+| `{{WIDTH}}`, `{{HEIGHT}}` | Output dimensions |
+| `{{DURATION}}` | Video duration |
+| `{{REF_1}}`, `{{REF_2}}`, … | Planned reference images in order |
+| `{{FIRST_FRAME}}`, `{{LAST_FRAME}}` | Video frame anchors |
+| `{{MASK}}` | A reference titled **Mask** |
+| `{{DEPTH}}`, `{{NORMAL}}` | Saved pre-vis passes |
+
+A token that occupies a whole numeric field stays a number. Import any ComfyUI reference files into Frameby before rendering so it can upload them to the workflow’s image loaders. Choose a save node that writes PNG, JPEG, WebP, MP4, WebM, or MOV.
+
+For a ComfyUI server next to a local Frameby process, a typical URL is `http://127.0.0.1:8188`. From inside the app container, use a reachable address such as `http://host.docker.internal:8188`.
+
+## How jobs work
+
+Image and video adapters return a job ID. Frameby polls that ID until the file is ready, so a render can survive a page reload. A failed job keeps its receipt and error message. ElevenLabs speech requests are synchronous and return audio directly.
+
+## Turnaround views
+
+Turnaround generation needs an image model that accepts a reference image. Frameby looks for an enabled adapter with that capacity, submits one job per angle, waits for them, and saves the results as views on the reference. If no adapter qualifies, it falls back to the configured image endpoint.
+
+Read more in [References and continuity](/docs/references).
+
+## Choosing between an adapter and the compatible endpoint
+
+Use the compatible endpoint for text, prompt preparation, and comparisons. Use adapters when you need control over the exact image or video model, a local workflow, or reference support that your text endpoint does not have. You can use both at the same time; model settings are separate.
+
+## Next
+
+Continue to [Exports](/docs/export) to get the finished board out of Frameby.

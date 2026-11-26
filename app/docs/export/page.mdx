@@ -1,0 +1,73 @@
+export const metadata = { title: "Exports", description: "Every export format in Frameby and when to use it." };
+
+<PageHeader
+  eyebrow="Deliver"
+  title="Exports"
+  lede="Frameby can export a board for watching, for editing, and for backup. All exports follow the scope you chose in the timeline: All groups or one keyframe group."
+/>
+
+Open **Export** in the top bar or folder icon in the timeline. The menu is split into three sections.
+
+<Screenshot
+  src="/docs/images/export-dialog.webp"
+  alt="The Frameby export menu grouped into playback, editorial, and production files"
+  width={2400}
+  height={1500}
+  caption="The export menu. The description at the top shows the current scope and shot count."
+/>
+
+## Playback
+
+| Export | Use it when | Output |
+| --- | --- | --- |
+| Animatic video | You want to watch or share the cut as a video | H.264 MP4 with mixed voiceover and music |
+| Animated GIF | You want a short looping preview | GIF with the shots in order |
+| Interactive HTML slideshow | You want a self-contained page with captions and audio | Single HTML file |
+| HTML motion reel | Your board contains animated HTML shots and you want them as a reel | HTML composition |
+
+Local MP4 export needs FFmpeg and ffprobe with `libx264` support. The Docker image includes them. If FFmpeg is not available, Frameby falls back to a browser recording, which is less precise but still usable.
+
+The slideshow is the easiest first export because it needs no extra software. Download it and open it in a browser.
+
+## Editorial
+
+| Export | Use it when | Output |
+| --- | --- | --- |
+| CMX 3600 cut list | An editor needs a simple list of in and out points | `.edl` at 24 fps |
+| OpenTimelineIO project | You want a portable editor timeline | `.otio` plus media in a ZIP |
+| Final Cut Pro XML | You use Final Cut and want the cut with media | `.fcpxml` plus media in a ZIP |
+| Voiceover audio bundle | You want the generated narration separately | Audio files |
+| SubRip captions | You need timed captions | `.srt` |
+| WebVTT captions | You need web captions | `.vtt` |
+
+Unzip the OTIO and FCPXML bundles before importing them into an editor. If your editor cannot resolve the relative media paths, relink to the included `media` folder. HTML compositions enter editorial exports as stills because an edit list cannot store animated HTML.
+
+## Production files
+
+| Export | Use it when | Output |
+| --- | --- | --- |
+| Storyboard PDF | You want to print or present the board | Detailed, compact, or pitch-deck layout |
+| Shot list | You want timings and notes in a table | `.csv` or `.md` |
+| Save to local folder | You want organized files on disk | Media and context in a folder |
+| Asset bundle | You want one file with all media | `.zip` with a project manifest |
+| Project backup | You want to move or archive one board | `.frameby.json` |
+
+The PDF menu lets you choose a layout before downloading. Detailed layouts favour large images; compact layouts fit more shots per page; the pitch-deck layout is wide and simple.
+
+A project backup contains the full project: shots, links, timeline, plot, and settings. It is the right format for moving a single board to another Frameby install. For a whole workspace, use the account backup described in [Accounts and backups](/docs/accounts).
+
+## Choose the right output
+
+- **Checking pacing with yourself** → Animatic video or slideshow.
+- **Sending notes to a client** → Review link, described in [Client review links](/docs/review).
+- **Moving into an editing program** → OTIO or FCPXML bundle.
+- **Printing a board for a meeting** → Storyboard PDF.
+- **Archiving work** → Project backup plus a copy of your media directory.
+
+<Callout kind="tip">
+  Before a big export, set the timeline group in the header. Exports use the same scope as playback, so you can deliver one cut of a project without touching the alternates.
+</Callout>
+
+## Next
+
+Continue to [Client review links](/docs/review) if you want feedback from someone who does not use Frameby.

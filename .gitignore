@@ -43,3 +43,5 @@ next-env.d.ts
 # Local account and workspace database
 /.frameby/
 !.env.example
+/playwright-report/
+/test-results/

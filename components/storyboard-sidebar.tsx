@@ -1,20 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import type { createStoryboardStore, GalleryItem, PlotBoard as PlotBoardData } from "@/lib/storyboard/store";
 import type { StudioController } from "./storyboard-studio";
+import { Icon } from "./storyboard-graph";
 
 type Store = ReturnType<typeof createStoryboardStore>;
 
 export function MediaGallery({ store, studio }: { store: Store; studio?: StudioController }) {
   const [scope, setScope] = useState<"project" | "global">("project");
+  const [query, setQuery] = useState("");
   const gallery = useStore(store, (state) => state.gallery);
   const currentProject = useStore(store, (state) => state.outline.currentProject);
 
-  const items = scope === "project"
+  const items = (scope === "project"
     ? gallery.filter((item) => item.projectId === currentProject)
-    : gallery;
+    : gallery).filter((item) => !query.trim() || `${item.title} ${item.projectName} ${item.badge}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   function handleFocus(item: GalleryItem) {
     if (!studio) return;
@@ -27,6 +29,10 @@ export function MediaGallery({ store, studio }: { store: Store; studio?: StudioC
 
   return (
     <div className="sidebar-body gallery-panel" id="media-gallery">
+      <label className="gallery-search">
+        <Icon name="image" />
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search images…" aria-label="Search gallery" />
+      </label>
       <div className="gallery-scope" role="tablist" aria-label="Gallery scope">
         <button
           type="button"
@@ -76,11 +82,18 @@ export function MediaGallery({ store, studio }: { store: Store; studio?: StudioC
           ))}
         </div>
       ) : (
-        <p className="tiny" style={{ padding: 5 }}>
-          {scope === "project"
-            ? "Generate or upload images in this project to see them here."
-            : "No saved images across projects yet."}
-        </p>
+        <div className="gallery-empty">
+          <p className="tiny">
+            {query.trim()
+              ? "No images match that search."
+              : scope === "project"
+                ? "Generate or upload images in this project to see them here."
+                : "No saved images across projects yet."}
+          </p>
+          {scope === "project" && !query.trim() && (
+            <button type="button" className="control" data-action="add-ref"><Icon name="plus" />Add reference</button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -89,9 +102,18 @@ export function MediaGallery({ store, studio }: { store: Store; studio?: StudioC
 export function PlotBoard({ store, studio }: { store: Store; studio?: StudioController }) {
   const plot = useStore(store, (state) => state.plot);
   const projectName = useStore(store, (state) => state.outline.name);
+  const [applied, setApplied] = useState(true);
+  const statusTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(statusTimer.current), []);
+
+  const cues = plot.theme.split(/[,;•\n]/).map((part) => part.trim()).filter(Boolean).slice(0, 4);
 
   function update(field: keyof PlotBoardData, value: string) {
     studio?.updatePlot({ [field]: value });
+    setApplied(false);
+    window.clearTimeout(statusTimer.current);
+    statusTimer.current = window.setTimeout(() => setApplied(true), 400);
   }
 
   return (
@@ -103,6 +125,16 @@ export function PlotBoard({ store, studio }: { store: Store; studio?: StudioCont
       <p className="plot-hint">
         Set the story background and visual theme for this project. All generated shots and variants follow this context.
       </p>
+      <div className={`plot-status${applied ? "" : " pending"}`} role="status">
+        <Icon name={applied ? "check" : "clock"} />
+        {applied ? "Applied to new generations" : "Saving theme…"}
+      </div>
+      {cues.length > 0 && (
+        <div className="plot-cues">
+          <span className="section-title">Theme cues</span>
+          <div className="token-chips">{cues.map((cue) => <span key={cue} className="plot-cue">{cue}</span>)}</div>
+        </div>
+      )}
       <label className="plot-field">
         <span className="field-label">Story background</span>
         <textarea

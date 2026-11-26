@@ -6,3 +6,61 @@
   --color-primary: var(--violet);
   --color-border: var(--border);
 }
+
+/* Quiet scrollbars: subtle at rest, warming up on hover and while dragged. */
+:root {
+  --scrollbar-size: 8px;
+  --scrollbar-thumb: #34313f;
+  --scrollbar-thumb-hover: #57506b;
+  --scrollbar-thumb-active: #8d7ac9;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+*:hover {
+  scrollbar-color: var(--scrollbar-thumb-hover) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  min-height: 30px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  transition: background-color .18s ease;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-hover);
+}
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+}
+@media (prefers-reduced-motion: reduce) {
+  *::-webkit-scrollbar-thumb { transition: none; }
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  min-height: 0;
+}
+.review-stage { display: grid; grid-template-rows: 1fr auto auto; gap: 14px; min-width: 0; }
+.review-feedback { border-left: 1px solid #262535; }
+@media (max-width: 760px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr); }
+  .review-stage { grid-template-rows: auto auto auto; padding: 14px; }
+  .review-feedback { border-left: 0; border-top: 1px solid #262535; }
+  .review-controls { gap: 6px; }
+  .review-play-label, .review-position { display: none; }
+}

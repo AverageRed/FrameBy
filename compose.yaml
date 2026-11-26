@@ -1,0 +1,63 @@
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://frameby:frameby@postgres:5432/frameby
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_OWNER_ID: ${OPENROUTER_OWNER_ID:-}
+      OPENROUTER_IMAGE_MODEL: ${OPENROUTER_IMAGE_MODEL:-}
+      OPENROUTER_TEXT_MODEL: ${OPENROUTER_TEXT_MODEL:-}
+      OPENROUTER_DECIDER_MODEL: ${OPENROUTER_DECIDER_MODEL:-}
+      OPENROUTER_VIDEO_MODEL: ${OPENROUTER_VIDEO_MODEL:-}
+      OPENROUTER_SPEECH_MODEL: ${OPENROUTER_SPEECH_MODEL:-}
+      FRAMEBY_MCP_TOKEN: ${FRAMEBY_MCP_TOKEN:-}
+      FRAMEBY_MCP_WRITE_TOKEN: ${FRAMEBY_MCP_WRITE_TOKEN:-}
+      FAL_KEY: ${FAL_KEY:-}
+      REPLICATE_API_TOKEN: ${REPLICATE_API_TOKEN:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      FRAMEBY_MEDIA_DIR: /app/.frameby/media
+      FRAMEBY_WORKSPACE_LOCK: ${FRAMEBY_WORKSPACE_LOCK:-0}
+      FRAMEBY_ADMIN_PASSWORD: ${FRAMEBY_ADMIN_PASSWORD:-}
+      DISABLE_SIGNUP: ${DISABLE_SIGNUP:-0}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_TEXT_MODEL: ${AI_TEXT_MODEL:-}
+      AI_DECIDER_MODEL: ${AI_DECIDER_MODEL:-}
+      AI_SPEECH_MODEL: ${AI_SPEECH_MODEL:-}
+      FRAMEBY_AI_OWNER_ID: ${FRAMEBY_AI_OWNER_ID:-}
+      FRAMEBY_MOCK_PROVIDER: ${FRAMEBY_MOCK_PROVIDER:-0}
+    volumes:
+      - frameby-media:/app/.frameby/media
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: frameby
+      POSTGRES_USER: frameby
+      POSTGRES_PASSWORD: frameby
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - frameby-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U frameby -d frameby"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  frameby-media:
+  frameby-postgres:

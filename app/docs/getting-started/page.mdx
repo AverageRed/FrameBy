@@ -1,0 +1,101 @@
+export const metadata = { title: "Get started", description: "Install Frameby, open the app, and make a first storyboard." };
+
+<PageHeader
+  eyebrow="Start here"
+  title="Get Frameby running"
+  lede="This page takes you from a fresh machine to a playable storyboard. You do not need an AI key to follow along: the built-in examples already contain images."
+/>
+
+<Pill>Docker Compose</Pill> <Pill>Node 24.15+</Pill> <Pill>About 10 minutes</Pill>
+
+## 1. Start Frameby and its database
+
+The simplest setup uses the included Compose file. It starts Frameby and PostgreSQL together and keeps uploads in a named volume.
+
+```sh
+docker compose up --build --wait
+```
+
+Open [http://localhost:3000](http://localhost:3000). You should see the project dashboard.
+
+If you prefer running the app directly with Node, start PostgreSQL and the app separately:
+
+```sh
+cp .env.example .env.local
+docker compose up -d --wait postgres
+npm ci
+npm run dev
+```
+
+Set `DATABASE_URL` in `.env.local` to the address of your database. Frameby creates its tables on the first request. The health check at `/api/health` tells you whether the database is ready.
+
+<Callout kind="note">
+  The Compose service binds PostgreSQL to port 5433 on the host. A local Node process normally uses a database URL with that port. Check `.env.example` for the exact value.
+</Callout>
+
+## 2. Open a project that already has shots
+
+The dashboard keeps your projects on the left and starter examples at the bottom. Choose **Start with a template → Aura S1 · Product Launch**. It opens a preview with three keyframes, two references, an alternate take, and an HTML end-card.
+
+<Screenshot
+  src="/docs/images/dashboard.webp"
+  alt="The Frameby project dashboard with recent projects, folders, and starter templates"
+  width={2400}
+  height={1650}
+  caption="The dashboard. Recent projects are at the top, folders are in the left column, and the starter templates are at the bottom."
+/>
+
+Give the new project a name and confirm. Frameby opens the editor.
+
+<Screenshot
+  src="/docs/images/new-project.webp"
+  alt="The Frameby template gallery with starter boards"
+  width={2400}
+  height={1650}
+  caption="The template gallery. Each example includes images, references, and a timeline, so it works without a model key."
+/>
+
+## 3. Look around the editor
+
+Four areas matter:
+
+- The **workspace panel** on the left lists shots and references, with tabs for **Outline**, **Gallery**, and **Plot**.
+- The **canvas** in the middle shows the connected frames. Click a frame to select it, drag its header to move it, and drag from a small side port to connect it to another frame.
+- The **inspector** on the right edits the selected frame: its image, words, camera choices, references, and pre-render plan.
+- The **timeline** at the bottom holds the shots in playback order.
+
+<Screenshot
+  src="/docs/images/studio-overview.webp"
+  alt="The Frameby editor showing a product storyboard with connected frames and a selected shot"
+  width={2400}
+  height={1500}
+  caption="A project opened from the Aura S1 template. The selected shot is shown in the inspector on the right."
+/>
+
+Click through shots 01, 02, and 03 in the outline. The inspector changes to each shot, and the timeline highlights the matching clip.
+
+## 4. Play the cut
+
+In the timeline, press the play button. Frameby steps through the shots using each clip’s duration and shows voiceover and music if the project has them. Use the left and right arrows beside a selected clip to change its order.
+
+You can change the cut without changing the shots themselves. That separation is useful: you can rearrange the story before spending money on new renders.
+
+## 5. Make your first export
+
+Click **Export** in the top bar. Pick **Interactive HTML slideshow** under Playback. Frameby downloads an HTML file with the shots, captions, and audio. Open the file in a browser to see your cut outside Frameby.
+
+<Screenshot
+  src="/docs/images/export-dialog.webp"
+  alt="The Frameby Export and deliver dialog with playback, editorial, and production file options"
+  width={2400}
+  height={1500}
+  caption="The export menu. Playback exports are for watching; editorial and production exports are for handing work to an editor."
+/>
+
+That is the whole first loop. When you are ready to generate new images rather than reuse the examples, continue with [AI providers and keys](/docs/ai-providers) and [Rendering and models](/docs/rendering).
+
+## If something looks different
+
+- If the editor asks you to sign in, your server has the workspace lock turned on. See [Accounts and backups](/docs/accounts).
+- If generation says a key is required, that is expected. Add a key or stay in the examples. See [AI providers and keys](/docs/ai-providers).
+- If the page will not load at all, check that PostgreSQL is running and that `DATABASE_URL` points to it. See [Troubleshooting](/docs/troubleshooting).

@@ -1,0 +1,63 @@
+export const metadata = { title: "Client review links", description: "Share a read-only cut and collect pinned comments and approvals in Frameby." };
+
+<PageHeader
+  eyebrow="Deliver"
+  title="Client review links"
+  lede="A review link lets someone watch the animatic and leave notes without signing in or learning Frameby. The link is read-only: reviewers cannot change shots."
+/>
+
+## Create a link
+
+Click **Review** in the top bar. Give the link a label, such as “Client sign-off”, and choose a scope:
+
+- **Whole project** — every shot in the project timeline.
+- A keyframe group — only that group’s shots.
+
+Click **Create shareable link**. Frameby copies the full address to your clipboard and lists it under **Active links**. You can copy it again at any time.
+
+<Callout kind="note">
+  You can create several links to the same project, for example one per client or one per cut. Each link has its own token and its own comments.
+</Callout>
+
+## What a reviewer sees
+
+The review page opens on the first shot. It has the image or video, playback controls, a strip of shot thumbnails, and a comment panel. Reviewers can:
+
+- play, pause, and step through the animatic;
+- mute or unmute voiceover and music;
+- click anywhere on the frame to pin a comment to that spot;
+- write a comment with their name;
+- mark a shot **Approve** or **Needs changes**;
+- see a count of open notes on each shot thumbnail.
+
+Pinned notes appear as numbered dots on the image. Their colour shows state: violet for an open note, red for a needed change, and green when resolved.
+
+<Screenshot
+  src="/docs/images/review.webp"
+  alt="A Frameby client review page with an animatic frame, shot thumbnails, and pinned comments"
+  width={2400}
+  height={1500}
+  caption="The read-only review page. The reviewer watches the cut, clicks the frame to pin a note, and marks shots approved or needing changes."
+/>
+
+## Read the feedback in Frameby
+
+Comments appear in the inspector of the shot they belong to, under **Client review feedback**. Each note has a **Resolve** or **Reopen** button. Resolving hides it from the open count but keeps the text visible. Approvals and change requests are shown as tags next to the author’s name.
+
+This means you can keep working on the board while feedback arrives. You do not need to leave the editor to read it.
+
+## Revoke a link
+
+In **Review → Active links**, click **Revoke**. The link stops working immediately and returns a “link unavailable” page. Comments stay in the project until you delete the project. Revoking is the right move when a cut is finished or a link was shared with the wrong person.
+
+<Callout kind="important" title="Treat the URL as a secret">
+  Anyone who has the URL can open the review. There is no separate password on the review page. Use a unique link per recipient and revoke it when you are done.
+</Callout>
+
+## Serving reviews remotely
+
+For remote reviewers, serve Frameby over HTTPS through a reverse proxy. Review links work without accounts, so the workspace lock does not block them. The MCP endpoint uses its own bearer tokens. See [Accounts and backups](/docs/accounts) for the workspace lock and [MCP](/docs/mcp) for agent access.
+
+## Next
+
+Continue to [Accounts and backups](/docs/accounts) to understand sign-in and recovery.

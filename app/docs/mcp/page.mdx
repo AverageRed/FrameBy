@@ -1,0 +1,111 @@
+export const metadata = { title: "Agents and MCP", description: "Connect Claude, Codex, Cursor, or another agent to a Frameby storyboard through MCP." };
+
+<PageHeader
+  eyebrow="Setup and help"
+  title="Agents and MCP"
+  lede="Frameby exposes its storyboard as an MCP server. Another program can read the board, save new takes into it, and manage folders and projects. You do not have to configure AI models inside that program."
+/>
+
+## Set up tokens
+
+Generate tokens with `openssl rand -hex 32` and put them in `.env.local`:
+
+```sh
+FRAMEBY_MCP_TOKEN=read-only-token
+FRAMEBY_MCP_WRITE_TOKEN=write-token
+```
+
+Use two different tokens. The read token is for agents that only inspect the board; the write token is for agents that save takes or change projects. Restart Frameby after changing either value. Rotating a token and restarting revokes the old one.
+
+## Connect a client
+
+The endpoint is a Streamable HTTP server at `/api/mcp`. In the editor, click **MCP → Connect** to see a ready-made snippet for your client.
+
+<Screenshot
+  src="/docs/images/mcp-connect.webp"
+  alt="The Frameby MCP Connect panel showing an MCP client configuration snippet"
+  width={2400}
+  height={1500}
+  caption="The MCP Connect panel. It builds the client configuration with the correct endpoint address."
+/>
+
+For Claude, Cursor, or Antigravity, the snippet looks like this:
+
+```json
+{
+  "mcpServers": {
+    "frameby": {
+      "url": "http://localhost:3000/api/mcp",
+      "headers": { "Authorization": "Bearer ${FRAMEBY_MCP_TOKEN}" }
+    }
+  }
+}
+```
+
+For Codex, use the TOML form shown in the panel:
+
+```toml
+[mcp_servers.frameby]
+url = "http://localhost:3000/api/mcp"
+bearer_token_env_var = "FRAMEBY_MCP_TOKEN"
+```
+
+Use HTTPS for a remote deployment. The bearer token grants access to the shared workspace, so treat it like a password and keep it in your client’s credential settings, not in chat.
+
+## What the agent can read
+
+| Tool group | What it does |
+| --- | --- |
+| `list_templates`, `list_projects` | Find a board or a starting template |
+| `get_storyboard` | Read the revision, shots, prompts, voiceover, timeline, and links |
+| `get_reference_image` | Get an embedded still or its HTTPS URL |
+| `list_library_assets` | Search saved references |
+| `get_group_render_scope` | List a group’s shots and duration |
+| `get_openrouter_config`, `read_openrouter` | Read endpoint defaults, key status, models, and job state |
+
+## What the agent can change
+
+These need the write token:
+
+- `save_shot` writes shot text, HTML, stills, video, or speech at direct HTTPS media URLs. Set `variant: true` to make an alternate take.
+- `attach_media` attaches base64 stills, clips, or audio. Use the current project revision and the correct MIME type.
+- `attach_external_take` supplies a take with declared provenance.
+- `edit_reference` updates links, policies, and still approvals.
+- `create_folder`, `create_project`, `move_project`, `edit_keyframe_group`, and `place_shot` organize the workspace.
+- `update_workspace_settings` and `save_workspace` write shared defaults or a full snapshot. Use `replaceProjects` only when projects missing from the snapshot should be deleted.
+- `plan_render` and `submit_render` run the Frameby render harness. Pass `groupId` and `nodeIds` to scope a render to one group.
+- `generate_openrouter` calls the configured compatible endpoint for text, HTML, images, speech, video, and decisions.
+
+Account tools such as `get_account`, `get_account_backup`, `save_account_backup`, and `sign_out_account` use the Better Auth session cookie from the MCP client. Credentials are never accepted as tool arguments.
+
+## Revisions and conflicts
+
+Every write needs the project revision returned by `get_storyboard`. If another tab or agent changed the project first, the write reports a conflict. Read the storyboard again and retry. This prevents two writers from silently overwriting each other.
+
+## Upload local media
+
+An agent with local file access can upload an original binary up to 16 MiB with a `PUT` request:
+
+```sh
+curl --fail-with-body --request PUT \
+  --header "Authorization: Bearer $FRAMEBY_MCP_WRITE_TOKEN" \
+  --header "Content-Type: video/mp4" \
+  --data-binary @clip.mp4 \
+  --url-query "projectId=$PROJECT_ID" \
+  --url-query "nodeId=$SHOT_ID" \
+  --url-query "revision=$PROJECT_REVISION" \
+  --url-query "kind=video" \
+  http://localhost:3000/api/mcp
+```
+
+Use `kind=image` or `kind=speech` with the matching Content-Type for stills and audio.
+
+## Review agent takes in the editor
+
+Open **MCP → Inbox**. Takes saved through `save_shot` or `attach_external_take` appear there with their author and model. Click **Approve** to pin one as a take, **Compare** to open Compare takes, or **Reject** to remove it. An approved agent take carries its provenance into the shot.
+
+When the board changes in another tab, the editor offers **Merge incoming updates** so you can keep an unsaved local edit instead of losing it.
+
+## Next
+
+Continue to [Troubleshooting](/docs/troubleshooting), or read the [license](/docs/license).

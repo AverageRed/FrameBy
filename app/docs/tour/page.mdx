@@ -1,0 +1,119 @@
+export const metadata = { title: "A tour of the app", description: "A plain-language map of every panel and control in Frameby." };
+
+<PageHeader
+  eyebrow="Start here"
+  title="A tour of the app"
+  lede="This page is a map. It points to each part of the screen and says what it is for. You do not have to memorize it; come back whenever you wonder where a control lives."
+/>
+
+## The top bar
+
+The bar across the top of the editor holds the project name and the actions that affect the whole project.
+
+- **Project name** opens a menu to switch projects, rename the current one, save it as a template, or import a project file.
+- **MCP** opens the agent panel. It has an *Inbox* for takes saved by another tool and a *Connect* tab with ready-made client configuration. See [Agents and MCP](/docs/mcp).
+- **Review** opens the list of shareable client review links. See [Client review links](/docs/review).
+- The **save icon** shows save state; hover it for the exact status. If another tab changed the same project, it becomes **Resolve save conflict**, which lets you download your draft before reloading.
+- **Export** opens the export menu.
+- The **person icon** opens account and backup actions, including **Studio & Provider Settings**.
+- The **keyboard icon** in the bottom-left lists shortcuts. Press `?` in the editor to open it.
+
+<Screenshot
+  src="/docs/images/studio-overview.webp"
+  alt="The top bar and main layout of the Frameby storyboard editor"
+  width={2400}
+  height={1500}
+  caption="The editor at a glance. The top bar holds project-wide actions; the three main panels are workspace, canvas, and inspector."
+/>
+
+## The workspace panel (left)
+
+The left panel has three tabs.
+
+- **Outline** lists the storyboard frames, their numbers, and the references that are not on the timeline. Click a row to select that frame. Indented rows are variants under their parent shot.
+- **Gallery** shows saved stills and clips so you can find an image by looking instead of by name.
+- **Plot** is a sticky-note board for beats, locations, and ideas that are not ready to be shots yet.
+
+The button at the bottom, **Reference library**, opens the shared set of approved stills. These are images you saved from any project so you can reuse them as references later.
+
+<Callout kind="shortcut" title="Show or hide panels">
+  Press <Key>W</Key> for the workspace panel, <Key>I</Key> for the inspector, <Key>T</Key> for the timeline, and <Key>{"\\"}</Key> to hide all panels at once. Press <Key>1</Key>, <Key>2</Key>, or <Key>3</Key> to jump between Outline, Gallery, and Plot.
+</Callout>
+
+## The canvas (middle)
+
+The canvas is where connections are visible. Each frame is a card with a small image, a title, and two connection ports.
+
+- A **keyframe** is a main story beat and appears in the timeline.
+- A **variant** is an alternate take under a keyframe. It does not enter the timeline until you promote it.
+- A **reference** holds an image you want to reuse. It stays off the timeline.
+
+Use **Insert keyframe** to add a shot between two existing shots. New keyframes automatically share continuity context with every other keyframe in the project. The canvas shows automatic and manual links for every visible node. Edit or disconnect links in the **Links** tab.
+
+Keyframes stay in order along the top of their group. Variants stack below their parent, with deeper branches indented to the right. Drag a group by its header to move it as a unit, or drag a standalone reference by its card header. Deleting a node leaves a **Removed image** placeholder so its descendants stay attached. Undo restores the node. Drag from the dot on the right of one card to the dot on the left of another to connect them. Click a wire to change its role or remove it. The small map in the lower-right corner jumps to a part of the board that is off screen.
+
+The toolbar above the canvas has the select and pan tools, **Add node**, **Add keyframe group**, **HTML motion**, align, undo and redo, and a frame-list toggle. Zoom, fit, and focus mode sit at the bottom-left of the canvas. **Impact lens** (in the command palette) highlights every shot that uses a reference you hover or select, and marks the ones whose source image changed since the shot was rendered. The map in the lower-right corner can be collapsed to a small **Map** button.
+
+<Callout kind="tip">
+  Press <Key>F</Key> to fit the whole board, <Key>N</Key> for the add menu, <Key>K</Key> for a new keyframe, <Key>R</Key> for a reference, <Key>B</Key> for a variant, and <Key>G</Key> to generate the selected shot.
+</Callout>
+
+## The inspector (right)
+
+The inspector edits whatever is selected. It starts with a preview and a row of quick actions such as **Compare takes**, **Receipts**, **Compare models**, **Approve still**, and **Save to library**.
+
+Below that are the fields that shape a render:
+
+- the shot prompt;
+- camera angle, aspect ratio, camera movement, and transition;
+- generation skills;
+- connected references, each with a role and an enforcement policy;
+- **Voiceover / speech**, with text, voice, and audio upload;
+- the **Pre-render plan**;
+- format-specific buttons such as **Edit HTML**, **3D stage**, or **Upload video**;
+- the **Generate** button, with 1x, 3x, and 5x variant options.
+
+<Screenshot
+  src="/docs/images/inspector.webp"
+  alt="The Frameby inspector showing shot fields, connected references, and the pre-render plan"
+  width={486}
+  height={1356}
+  caption="The inspector for one shot. Fields scroll; the Generate bar stays at the bottom."
+  narrow
+/>
+
+## The timeline (bottom)
+
+The timeline is the cut. Its header shows the number of shots and total seconds. Use the group menu to limit playback and exports to one keyframe group.
+
+You can select a clip, move it earlier or later, drag its right edge to change duration, and fit a clip to the length of its voiceover. Music, beat markers, and waveform previews live here too. The small icons start a continuity sweep, compare two groups, run the batch queue, generate an HTML motion reel, compare an adjacent cut, export, and export an animatic.
+
+<Screenshot
+  src="/docs/images/timeline.webp"
+  alt="The Frameby timeline with ordered shot clips, a group selector, and playback controls"
+  width={2400}
+  height={285}
+  caption="The timeline header and clips. The group selector limits the cut to one set of shots."
+/>
+
+## Finding commands
+
+Press <Key>Ctrl</Key> + <Key>K</Key> (or <Key>⌘</Key> + <Key>K</Key>) to open the command palette. Type a command name and press Enter. It covers common actions such as adding nodes, running a cut sweep, opening settings, and exporting.
+
+<Screenshot
+  src="/docs/images/command-palette.webp"
+  alt="The Frameby command palette with searchable storyboard commands"
+  width={2400}
+  height={1500}
+  caption="The command palette. It is the fastest way to reach an action you use occasionally."
+/>
+
+## Where to go next
+
+- [Projects and templates](/docs/projects) explains the dashboard in detail.
+- [Shots, takes, and variants](/docs/shots) explains what each inspector field does.
+- [Rendering and models](/docs/rendering) explains the pre-render plan shown in the inspector.
+
+## Selecting and previewing nodes
+
+Ctrl-click, Cmd-click, or Shift-click nodes, outline rows, or timeline clips to select them together. Alt-click or Option-click opens Quick preview. A star marks a universal reference that connects automatically to future shots.

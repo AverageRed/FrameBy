@@ -1,0 +1,67 @@
+export const metadata = { title: "Timeline and playback", description: "Order shots, set durations, add music, and play the animatic in Frameby." };
+
+<PageHeader
+  eyebrow="Make a storyboard"
+  title="Timeline and playback"
+  lede="The timeline is the cut. It decides the order of shots, how long each one plays, and what the animatic sounds like."
+/>
+
+## Read the timeline
+
+The header shows the number of shots and the total duration. Each clip shows its number, title, and media thumbnail. Clips that are not in the selected group stay in the project but are not played or exported.
+
+Use the group menu in the header to choose **All groups** or one keyframe group. Playback, cut checks, batch counts, and exports all follow that choice.
+
+<Screenshot
+  src="/docs/images/timeline.webp"
+  alt="The Frameby timeline with clips, group selector, playback controls, and batch menu"
+  width={2400}
+  height={285}
+  caption="The timeline header and its clips. The group selector limits the cut; the icons on the right start checks, batch work, playback, and exports."
+/>
+
+## Reorder and trim
+
+Select a clip and use the left and right arrow buttons to move it earlier or later in its group. Drag a clip to reposition it. Drag the right edge of a clip to change its duration; Frameby snaps to quarter seconds and to beat markers when you are close.
+
+Durations can be between 0.25 and 30 seconds. A voiceover longer than the clip shows **Fit to VO**, which extends the clip to the audio length when possible.
+
+## Transitions
+
+A shot’s transition is set in the inspector: **Hard cut**, **Crossfade**, or **Fade through black**. Crossfade and fade have a duration between 0.1 and 2 seconds. These choices are included in exports that support transitions, such as the animatic and slideshow.
+
+## Music and beats
+
+The music-note icon opens the background music bed. You can attach an audio file, set its volume, and set how much it ducks under voiceover. Beat markers can be added so trim handles snap to the rhythm. Waveform previews help you line up a cut with a speech or music beat.
+
+## Play the animatic
+
+The play button starts playback from the current shot. Frameby advances each shot after its duration, plays voiceover and music, and highlights the active clip. Use the previous and next buttons to step manually. The theater view gives the image more room when you want to judge pacing.
+
+## Check the cut
+
+Three tools help you review continuity:
+
+- **Continuity cut sweep** checks every adjacent pair of shots in the group and reports likely breaks in screen direction, framing, or action.
+- **Compare adjacent cut** opens the two neighbouring shots so you can inspect the join.
+- **Compare two groups** plays two keyframe groups side by side when your project has more than one group.
+
+These checks are guides. You decide whether a cut works.
+
+## Batch from the timeline
+
+The **Batch** button opens three queued actions:
+
+- **Render missing shots** generates stills for shots that have no media.
+- **Generate missing voiceovers** creates speech for shots that have script text but no audio.
+- **Rerender stale shots** regenerates shots whose references changed.
+
+The button shows a count of what is available. While a queue runs it shows progress. Set the spending limit and how many jobs may run at once in **Settings → Models**.
+
+## Export from the timeline
+
+The folder icon opens the export menu for the current scope. The video icon exports an animatic directly. See [Exports](/docs/export) for the full list and what each format is good for.
+
+## Next
+
+Continue to [Rendering and models](/docs/rendering) to see what happens when you press Generate.

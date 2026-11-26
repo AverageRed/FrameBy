@@ -1,0 +1,8 @@
+.git
+.next
+node_modules
+output
+.env*
+.frameby
+test-results
+playwright-report

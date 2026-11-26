@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Frameby diamond mark</title>
+  <style>
+    .highlight {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .highlight {
+        animation: facet-pulse 8s ease-in-out infinite;
+        animation-delay: var(--delay, 0s);
+      }
+    }
+    @keyframes facet-pulse {
+      0%, 30%, 100% { opacity: 0; }
+      12.5% { opacity: 0.46; }
+    }
+  </style>
+  <defs>
+    <path id="facet" d="M273 30 Q273 12 259 24 L31 219 Q14 233 36 233 H253 Q273 233 273 213 Z"/>
+    <linearGradient id="light" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EA9BFA"/>
+      <stop offset="1" stop-color="#BD5BDF"/>
+    </linearGradient>
+    <linearGradient id="medium" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#B563D0"/>
+      <stop offset="1" stop-color="#8F40AC"/>
+    </linearGradient>
+    <linearGradient id="dark" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#77458E"/>
+      <stop offset="1" stop-color="#4F2A64"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 0) scale(0.85 1)" stroke-linejoin="round" stroke-width="3.6">
+    <use href="#facet" fill="none" stroke="#C9B6D6"/>
+    <use href="#facet" fill="url(#light)" stroke="#E9B8F5" transform="translate(560 0) scale(-1 1)"/>
+    <use href="#facet" fill="url(#medium)" stroke="#CC92E2" transform="translate(560 480) scale(-1 -1)"/>
+    <use href="#facet" fill="url(#dark)" stroke="#A77DBB" transform="translate(0 480) scale(1 -1)"/>
+    <g fill="#F4C9FF" stroke="#F4C9FF">
+      <use href="#facet" class="highlight" transform="translate(560 0) scale(-1 1)"/>
+      <use href="#facet" class="highlight" style="--delay: 2s" transform="translate(560 480) scale(-1 -1)"/>
+      <use href="#facet" class="highlight" style="--delay: 4s" transform="translate(0 480) scale(1 -1)"/>
+      <use href="#facet" class="highlight" style="--delay: 6s"/>
+    </g>
+  </g>
+</svg>

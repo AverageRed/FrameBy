@@ -1,0 +1,58 @@
+/* Frameby studio look tokens: obsidian neutral surfaces, bone-white ink, surgical accents */
+.look-frameby .ss-stage {
+  --ss-canvas: #0c0c10;
+  --ss-surface: #141419;
+  --ss-chrome: #19191f;
+  --ss-raised: #1e1e26;
+  --ss-well: #0e0e12;
+
+  --ss-ink-1: rgba(244, 243, 239, 0.05);
+  --ss-ink-2: rgba(244, 243, 239, 0.08);
+  --ss-ink-3: rgba(244, 243, 239, 0.12);
+  --ss-fill: #23232c;
+  --ss-ink-4: rgba(244, 243, 239, 0.18);
+  --ss-ink-5: rgba(244, 243, 239, 0.28);
+
+  --ss-line: rgba(244, 243, 239, 0.09);
+  --ss-line-faint: rgba(244, 243, 239, 0.05);
+
+  --ss-text-strong: #f4f3ef;
+  --ss-text: #a1a0ab;
+  --ss-text-faint: #706f7c;
+  --ss-icon: #a1a0ab;
+  --ss-icon-faint: #5f5e6b;
+
+  --ss-accent: #b4a2ff;
+  --ss-accent-2: #5ecba1;
+  --ss-accent-soft: rgba(180, 162, 255, 0.14);
+  --ss-accent-text: #d4c8ff;
+
+  --ss-success: #5ecba1;
+  --ss-success-soft: rgba(94, 203, 161, 0.14);
+  --ss-success-text: #8ce2bf;
+
+  --ss-warning: #e8b86d;
+  --ss-warning-soft: rgba(232, 184, 109, 0.14);
+  --ss-warning-text: #f3cf93;
+
+  --ss-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ss-mono: "SF Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+
+  --ss-radius-sm: 6px;
+  --ss-radius-md: 7px;
+  --ss-radius-lg: 10px;
+  --ss-radius-window: 12px;
+  --ss-radius-pill: 999px;
+
+  --ss-control: 32px;
+  --ss-row: 26px;
+
+  --ss-shadow-hero:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(244, 243, 239, 0.08),
+    0 32px 72px -20px rgba(0, 0, 0, 0.8);
+  --ss-shadow-satellite:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(244, 243, 239, 0.11),
+    0 20px 44px -10px rgba(0, 0, 0, 0.84);
+}

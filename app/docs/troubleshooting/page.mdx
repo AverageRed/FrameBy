@@ -1,0 +1,97 @@
+export const metadata = { title: "Troubleshooting", description: "Fixes for common Frameby setup, generation, export, and sign-in problems." };
+
+<PageHeader
+  eyebrow="Setup and help"
+  title="Troubleshooting"
+  lede="Short answers to the problems people hit most often. Each answer says what to check and where to change it."
+/>
+
+## The app does not open
+
+Check the database first at `/api/health`. A response of `{"ok":true}` means Frameby and PostgreSQL are connected. If the request fails:
+
+1. Confirm PostgreSQL is running.
+2. Check `DATABASE_URL` in `.env.local` or in your Compose environment.
+3. Restart Frameby after changing the URL.
+4. If you use Docker, confirm the app container can reach the database service by name, not by `localhost`.
+
+## My projects disappeared
+
+Projects belong to the server workspace, not to your browser. If they are gone:
+
+- Check that you are opening the same Frameby address and port as before.
+- If you changed `DATABASE_URL`, you may be pointing at a new empty database.
+- If someone restored an account backup, the restore replaced the workspace.
+- If you use Docker, check that the database volume still exists.
+
+## Generation says a key is required
+
+Open **Settings → Connection**. Either paste a key for the current tab or set a server key as described in [AI providers and keys](/docs/ai-providers). You can still use the built-in templates without a key.
+
+## Compare Takes or Compare Cut does nothing
+
+These two features need a vision model that accepts images and JSON-mode output. A text-only local model will not work. Set **Comparison vision model** to a suitable model and check that the active base URL implements `POST /v1/chat/completions`. See [AI providers and keys](/docs/ai-providers).
+
+## The plan says “Blocked”
+
+Read the message in the pre-render plan. Common causes are:
+
+- a required reference has no image;
+- the chosen model cannot accept the number of references in the shot;
+- the aspect ratio or duration is not supported;
+- HTML tokens are missing;
+- a policy requires an image the renderer cannot receive.
+
+The plan often offers a fix button, such as switching models or relaxing a policy. You can also connect a different reference or approve a still.
+
+## Images work but video does not
+
+A video model must be configured, and the endpoint or adapter must support video generation. Many text endpoints do not. Add a video adapter or choose a video model from your provider’s catalog. Long-running video jobs keep a provider job ID; if polling fails, open **Receipts** on the shot to see the ID and error.
+
+## A local model cannot see my references
+
+Text-only renderers receive a written shot brief instead of the actual images. Use a model with image input, or add a reference-capable adapter such as ComfyUI, Fal, or Replicate. The **Renderer inputs** section of the plan shows what will actually be sent.
+
+## ComfyUI is unreachable from Docker
+
+`localhost` inside a container points at the container, not your computer. Use `http://host.docker.internal:8188` on Docker Desktop, or put Frameby and ComfyUI on the same Docker network and use the service name. Confirm the workflow is in **API format** and the save node writes a supported file type.
+
+## MP4 export fails
+
+Install FFmpeg and ffprobe with `libx264` support. The Docker image already includes them. If FFmpeg is unavailable, Frameby tries a browser recording instead. Animated GIF, slideshow, PDF, and project backup exports do not need FFmpeg.
+
+## A save conflict appears
+
+Another tab or an agent changed the same project while you were editing. Click **Resolve save conflict**. Download your draft first if you want to keep both versions, then reload. Re-read the project before writing again.
+
+## The script or JSON import is rejected
+
+- **Import script** expects plain text with recognizable shot breaks. Very short or unstructured text may produce no useful shots.
+- **Import JSON** expects a `.frameby.json` file with a `nodes` array. A different JSON file will be rejected.
+
+## Review link shows “link unavailable”
+
+The link was revoked, has no shots, or belongs to a project that no longer exists. Create a new link from **Review** in the editor. Review links have their own tokens and are not affected by the workspace lock.
+
+## The signup option is missing
+
+`DISABLE_SIGNUP=1` closes registration. Create an account before that setting is enabled, or set it back to `0` and restart the server. If accounts are unavailable entirely, check `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`.
+
+## Need to verify the installation
+
+Run the project checks from the repository root:
+
+```sh
+npm run typecheck
+npm run lint
+npm run test:harness
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+The harness covers compatible endpoints, adapters, comparison scoring, and signup settings. See `CONTRIBUTING.md` for test database setup.
+
+## Next
+
+Read the [license](/docs/license) to see what you are allowed to do with Frameby.

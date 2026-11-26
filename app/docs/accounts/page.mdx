@@ -1,0 +1,74 @@
+export const metadata = { title: "Accounts and backups", description: "Frameby sign-in, workspace lock, disabled signup, and workspace backups." };
+
+<PageHeader
+  eyebrow="Setup and help"
+  title="Accounts and backups"
+  lede="Frameby has one shared workspace per server. Accounts control sign-in and hold a personal backup of that workspace. They do not create private projects."
+/>
+
+## Create an account
+
+Open **Workspace account** from the dashboard sidebar or the editor top bar. Choose **Create an account** and enter:
+
+- a display name;
+- a username;
+- an email address;
+- a password of at least eight characters.
+
+After that you can sign in with either the username or the email address. The standalone sign-in page lives at `/login`.
+
+<Screenshot
+  src="/docs/images/login.webp"
+  alt="The Frameby sign-in page with username or email and password fields"
+  width={2400}
+  height={1500}
+  caption="The sign-in page. A username or an email address works in the first field."
+/>
+
+Accounts need `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in `.env.local`. Generate the secret with `openssl rand -base64 32`. Set `BETTER_AUTH_URL` to the address you use to open Frameby, such as `http://localhost:3000`. Restart after changing either value.
+
+## Lock the workspace
+
+By default anyone who can reach the server can use the editor. Set `FRAMEBY_WORKSPACE_LOCK=1` to require a signed-in session for the editor and its APIs. Restart the server, then sign in. Review links and media requests stay open so clients can still watch a cut.
+
+Create your first account **before** turning on the lock. If the lock is on and no account exists, sign in at `/login` after creating one is impossible from the browser; create it first.
+
+<Callout kind="important" title="About FRAMEBY_ADMIN_PASSWORD">
+  Older Frameby setups used `FRAMEBY_ADMIN_PASSWORD` for HTTP Basic Auth. That password is no longer used for sign-in. If the variable is still set, it only enables the session lock. Use a real account with a username and password instead.
+</Callout>
+
+## Close registration
+
+Set `DISABLE_SIGNUP=1` to hide the **Create an account** button and reject new registrations. This is useful after you have made the accounts you want. Create at least one account first.
+
+You can combine both settings:
+
+```sh
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your-generated-secret
+FRAMEBY_WORKSPACE_LOCK=1
+DISABLE_SIGNUP=1
+```
+
+## Back up and restore
+
+Open **Workspace account** when signed in. You will see:
+
+- **Back up workspace** — saves projects, folders, the reference library, media, and shared studio settings to your account in PostgreSQL. The limit is 32 MB.
+- **Restore** — replaces the shared workspace with the saved snapshot. It asks for confirmation first because it affects everyone using the server.
+- **Sign out** — ends the session. If the workspace lock is on, you return to the sign-in page.
+- **Account ID for server API access** — the ID you copy into `OPENROUTER_OWNER_ID` or `FRAMEBY_AI_OWNER_ID`.
+
+Backups are account-scoped, so each account can hold its own snapshot. Restoring is not a merge; it replaces the current workspace.
+
+<Callout kind="warning" title="What a backup does not include">
+  An account backup does not include render receipts or arbitrary files outside the media directory. For full recovery, back up PostgreSQL and the media directory together. By default media is stored in `.frameby/media`; `FRAMEBY_MEDIA_DIR` can move it.
+</Callout>
+
+## Who can change shared settings
+
+Changing the AI base URL requires the account named by `FRAMEBY_AI_OWNER_ID` or `OPENROUTER_OWNER_ID`. Model choices and batch settings apply to the whole workspace for everyone. The MCP bearer token is a separate credential; it does not grant account operations.
+
+## Next
+
+Continue to [Agents and MCP](/docs/mcp) to let an external tool work on the board.

@@ -1,0 +1,105 @@
+export const metadata = { title: "AI providers and keys", description: "Connect OpenRouter, OpenAI, Ollama, vLLM, LiteLLM, or another OpenAI-compatible endpoint to Frameby." };
+
+<PageHeader
+  eyebrow="Generate media"
+  title="AI providers and keys"
+  lede="Frameby talks to AI services through an OpenAI-compatible HTTP API. That means one set of controls works with many providers, including a model running on your own machine."
+/>
+
+<Pill>OpenRouter by default</Pill> <Pill>Ollama and vLLM supported</Pill> <Pill>Bring your own key</Pill>
+
+## Open the connection settings
+
+Open the **person icon** in the editor and choose **Studio & Provider Settings → Connection**. You will see:
+
+- **OpenAI-compatible API base URL** — the root address of the service, ending in `/v1` for most servers.
+- **Save API base URL** — stores the address for the shared workspace.
+- **API key** — a key for that endpoint.
+- **Test connection** — checks that Frameby can reach it.
+
+Only the account named by `FRAMEBY_AI_OWNER_ID` or `OPENROUTER_OWNER_ID` can save the shared base URL. Clear the field to go back to the environment default.
+
+<Screenshot
+  src="/docs/images/settings-connection.webp"
+  alt="Frameby Connection settings showing the OpenAI-compatible base URL and API key fields"
+  width={2400}
+  height={1500}
+  caption="Connection settings. The base URL is shared; a key pasted here stays in the memory of the current browser tab."
+/>
+
+<Callout kind="important" title="Where the key lives">
+  A key typed into the browser is held in that tab’s memory and is cleared when you reload. It is not written to the database. A server key set through `OPENROUTER_API_KEY` or `AI_API_KEY` stays on the server and can only be used by the configured owner account. Frameby never reuses `AI_API_KEY` on a different saved base URL, so a key cannot leak to an address you pasted in.
+</Callout>
+
+## Common base URLs
+
+| Service | Base URL | Notes |
+| --- | --- | --- |
+| OpenRouter | `https://openrouter.ai/api/v1` | The default. Image and video rendering work through its catalog. |
+| OpenAI | `https://api.openai.com/v1` | Use models such as `gpt-4o` for vision and JSON-mode comparisons. |
+| Ollama | `http://localhost:11434/v1` | Local models. No key needed unless your Ollama setup requires one. |
+| vLLM | `http://localhost:8000/v1` | Serve a model locally with an OpenAI-compatible server. |
+| LiteLLM | `http://localhost:4000/v1` | A proxy in front of many providers. |
+| Other | Whatever the provider documents | It must speak OpenAI-style chat completions. |
+
+Set the value with `AI_BASE_URL` in `.env.local` for a server default, or paste it into Connection settings for a shared override. Restart the server after changing an environment value.
+
+If Frameby runs in Docker and the model server runs on the host, use an address the container can reach, such as `http://host.docker.internal:11434/v1`, instead of `localhost`.
+
+## Environment variables
+
+```sh
+AI_BASE_URL=http://localhost:11434/v1
+AI_API_KEY=
+AI_TEXT_MODEL=llama3.2-vision
+AI_DECIDER_MODEL=llama3.2-vision
+AI_SPEECH_MODEL=
+FRAMEBY_AI_OWNER_ID=
+```
+
+- `AI_BASE_URL` is the API root. It must point at the base, not at a complete request path.
+- `AI_API_KEY` is optional for local servers. It is only used when the active base URL matches `AI_BASE_URL`.
+- `AI_TEXT_MODEL`, `AI_DECIDER_MODEL`, and `AI_SPEECH_MODEL` set the defaults. The older `OPENROUTER_*_MODEL` names still work if the `AI_*` ones are empty.
+- `FRAMEBY_AI_OWNER_ID` is the account ID allowed to use the server key. `OPENROUTER_OWNER_ID` is accepted as a legacy alias.
+
+Find your account ID in **Workspace account → Account ID for server API access**. Copy it into `.env.local` and restart.
+
+## What each feature needs
+
+| Feature | Requirement |
+| --- | --- |
+| Prompt preparation | A text model on the active endpoint, or a renderer that accepts the brief directly |
+| Compare Takes and Compare Cut | A vision model that accepts image parts and JSON-mode output |
+| Speech | An endpoint implementing `/audio/speech`, or an ElevenLabs adapter |
+| Model list | An endpoint implementing `/models` |
+| Images and video | An image/video adapter, or OpenRouter |
+
+Compare Takes and Compare Cut send a standard `POST /v1/chat/completions` request with `response_format` set to JSON mode. The old `/api/alpha/decisions` endpoint is no longer used. If your model cannot do vision plus JSON mode, comparison will not work; generation of stills can still work through an adapter.
+
+<Callout kind="warning" title="Compatible endpoints do not render images by default">
+  A local text endpoint such as Ollama or vLLM is used for text, vision checks, and speech. It does not automatically provide image or video generation. Add an adapter under **Settings → Adapters**, or keep OpenRouter available as the image/video provider. See [Adapters](/docs/adapters).
+</Callout>
+
+## Using OpenRouter
+
+OpenRouter is the default provider. To use its server key:
+
+1. Set `OPENROUTER_API_KEY` in `.env.local`.
+2. Sign in and copy your account ID from **Workspace account**.
+3. Set `OPENROUTER_OWNER_ID` to that ID.
+4. Restart Frameby.
+
+Only that account can use the server key. A key pasted into Connection settings overrides it for the current tab.
+
+## Using an external agent or MCP client
+
+Trusted clients can send two extra headers:
+
+- `X-Frameby-OpenRouter-Key` for the legacy provider key.
+- `X-Frameby-AI-Key` together with `X-Frameby-AI-Base` for a compatible endpoint.
+
+The base header must match the base the key belongs to. See [Agents and MCP](/docs/mcp) for client setup.
+
+## Next
+
+Continue to [Adapters](/docs/adapters) if you want to render with ComfyUI, Fal, or Replicate.

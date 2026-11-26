@@ -1,0 +1,93 @@
+<PageHeader
+  eyebrow="Frameby docs"
+  title="Make a storyboard, then watch it play."
+  lede="Frameby is a storyboard studio you run on your own computer or server. You arrange shots, keep the looks you like, generate new frames from your own AI models, then export a cut or send a link for review. This site explains all of it without assuming you already know film or AI tooling."
+/>
+
+<Pill>Self-hosted</Pill> <Pill>Bring your own models</Pill> <Pill>Personal and noncommercial use</Pill>
+
+<Screenshot
+  src="/docs/images/studio-overview.webp"
+  alt="The Frameby storyboard editor with keyframes, references, a shot inspector, and a timeline"
+  width={2400}
+  height={1500}
+  caption="The storyboard editor. Frames live in the middle, linked references sit to the left, the inspector for the selected frame sits to the right, and the cut runs along the bottom."
+/>
+
+## The short version
+
+Frameby works in five moves. You can do all five in the same browser tab, and you can stop after any step.
+
+<Steps>
+  <Step title="Make a project">
+    Start from one of the built-in examples or create a blank project. A project holds your shots, the connections between them, the timeline, and your settings.
+  </Step>
+  <Step title="Add shots and references">
+    A **keyframe** is a shot you care about. A **reference** is an image you want to reuse, such as a face, a product, or a style. Connect the two so new frames know what to keep.
+  </Step>
+  <Step title="Write the shot, then generate">
+    Describe what happens in the shot. Frameby builds a prompt from your words, the camera settings, and the connected references, then sends it to the model you chose.
+  </Step>
+  <Step title="Pick the take you like">
+    Generation creates **variants** beside the original. Compare them, approve the one that works, and Frameby pins that image for playback and for the shots that follow.
+  </Step>
+  <Step title="Watch it or hand it off">
+    Play the timeline as an animatic. Export a video, a PDF board, an edit list, or a project backup. Or create a review link so someone can leave notes on exact frames.
+  </Step>
+</Steps>
+
+## What you can do here
+
+<DocCards>
+  <DocCard href="/docs/getting-started" eyebrow="Start here" title="Get started">
+    Install Frameby, open the app, and make a board from a template without needing an AI key.
+  </DocCard>
+  <DocCard href="/docs/tour" eyebrow="Start here" title="A tour of the app">
+    A map of every button and panel, with screenshots showing where things are.
+  </DocCard>
+  <DocCard href="/docs/references" eyebrow="Storyboard" title="References and continuity">
+    Keep the same character, product, or location consistent across many shots.
+  </DocCard>
+  <DocCard href="/docs/rendering" eyebrow="Generation" title="Rendering and models">
+    Understand the pre-render plan, cost estimates, batches, and render receipts.
+  </DocCard>
+  <DocCard href="/docs/export" eyebrow="Delivery" title="Exports">
+    Choose the right output: animatic MP4, slideshow, PDF, captions, or editor timeline.
+  </DocCard>
+  <DocCard href="/docs/mcp" eyebrow="Integrations" title="Agents and MCP">
+    Let another program save takes into the board, or read the board from a script.
+  </DocCard>
+</DocCards>
+
+## Three ideas worth knowing
+
+### Frames are connected, not just listed
+
+Shots and references live on a canvas. A line from a reference to a shot means “use this image when you render the shot.” You can change the role of that line, for example **Identity**, **Product**, **Style**, or **First frame**. Those words change what the renderer is told to preserve.
+
+Read more in [Shots, takes, and variants](/docs/shots) and [References and continuity](/docs/references).
+
+### An approved still is a pin
+
+When you approve a still, Frameby keeps showing that still even after you generate a new variant. This is intentional. It stops a fresh take from changing every downstream shot before you have agreed to it. To use a new take, approve that take first.
+
+### The pre-render plan shows what will be sent
+
+Before every generation, Frameby lists the references it will send, the model it will use, the output size and duration, and the expected cost. It also warns you when something is missing or blocked. You can read that list in the inspector without starting a render.
+
+Read more in [Rendering and models](/docs/rendering).
+
+## What you need to run it
+
+- **Docker** with Docker Compose is the easy path. One command starts Frameby and PostgreSQL together.
+- For a local Node setup, you need **Node.js 24.15 or newer** and a PostgreSQL database. Frameby creates its tables on first use.
+- You can use the app fully with the included example images. You only need an AI key when you want to generate new media.
+- If you want to generate images, text, or speech, you need access to an OpenAI-compatible endpoint or a configured adapter. [AI providers and keys](/docs/ai-providers) lists the options.
+
+<Callout kind="important" title="This is a shared workspace">
+  Frameby keeps one workspace per server. Everyone using that server sees the same projects and settings. Accounts are for sign-in and personal backups, not private folders. If you need separate boards for different people, run separate instances.
+</Callout>
+
+## What to read next
+
+If this is your first visit, read [Get started](/docs/getting-started), then [A tour of the app](/docs/tour). After that, pick whichever page matches what you want to do. Every page has a “Next” link at the bottom, so you can also just keep going.

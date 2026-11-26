@@ -1,0 +1,77 @@
+export const metadata = { title: "References and continuity", description: "Use reference images, roles, policies, turnaround views, and the Impact Lens in Frameby." };
+
+<PageHeader
+  eyebrow="Make a storyboard"
+  title="References and continuity"
+  lede="A reference is an image you want a new shot to keep. This page explains how to attach one, say what it means, and notice when it changes."
+/>
+
+## Universal references
+
+Choose **Make universal reference** in a reference node’s inspector or menu. Pick its wire role and policy. Every new shot in the project receives that link. Enable **Also connect to existing shots** to fill in missing links on the current board. Turning the star off keeps existing links.
+
+## Add a reference
+
+Press <Key>R</Key> or choose **Add reference** from the canvas toolbar. You can upload an image, paste one from the clipboard, or use an image URL. References appear in the **References** section of the outline and stay off the timeline.
+
+Open the **Reference library** from the bottom of the workspace panel to reuse an approved still from any project. Saving a still to the library does not connect it; you still connect it to the shots that should use it.
+
+<Screenshot
+  src="/docs/images/library.webp"
+  alt="The Frameby reference library with saved approved stills"
+  width={2400}
+  height={1500}
+  caption="The reference library. Images saved here can be attached to shots in any project."
+/>
+
+## Connect a reference to a shot
+
+Click the small port on the right of the reference card and release on the left port of a shot. Or select the shot and click **Add** beside **References** in the inspector. A line appears on the canvas and a row appears in the inspector.
+
+Each connection has three controls:
+
+- **Role** says what the image represents: Identity, Product, Logo, Background, Style, Outfit, Prop, Pose, Camera, First frame, Last frame, and others.
+- **Policy** says how strongly it must be kept: **Required**, **Preferred**, or **Context**.
+- **View** chooses one of several saved turnaround views when the reference has them.
+
+The role matters because Frameby turns it into plain-language guidance. An Identity reference asks the renderer to preserve facial structure. A Product reference asks it to preserve silhouette, materials, and finish. A Style reference asks it to carry over palette and lighting character.
+
+<Screenshot
+  src="/docs/images/references.webp"
+  alt="A Frameby storyboard with a product reference connected to several shots"
+  width={2400}
+  height={1500}
+  caption="A product reference connected to three shots. The connection lines are visible on the canvas and the links are listed in the inspector."
+/>
+
+## Approved stills and stale shots
+
+When you approve a still on a reference, Frameby records a version of that image. Shots connected to it keep using the approved version. If you later approve a different still, connected shots are marked **stale**: they were rendered from the older image.
+
+You will see a stale banner in the inspector with a **Rerender with updated approval** button. The timeline’s **Batch → Rerender stale shots** queues all stale shots in the active group. The **Impact Lens** highlights every downstream shot when you hover a reference, so you can see what a change would affect before you make it. Open it from the command palette (<Key>Ctrl</Key>/<Key>Cmd</Key> + <Key>K</Key>, then **Toggle Reference Impact Lens**).
+
+<Callout kind="tip">
+  Turn on **Impact Lens** from the command palette, then click a reference. Every connected shot is highlighted, and stale or blocked ones are marked differently. This is the quickest way to audit a shared asset.
+</Callout>
+
+## Turnaround views
+
+A reference with an Identity, Product, Outfit, or Prop role and an approved still can get a **Generate turnaround views** button. Frameby asks a reference-capable image adapter for several angles, then saves them as views on that reference. They appear as a small strip in the inspector and can be picked individually in each connection.
+
+Turnaround generation uses a configured image adapter such as ComfyUI, Fal, or Replicate. If no adapter supports image references, Frameby falls back to the compatible image endpoint. See [Adapters](/docs/adapters).
+
+## Special reference types
+
+- **First frame** and **Last frame** anchor the start and end of a video shot.
+- **Previous shot** and **Next shot** carry motion and screen direction across a cut.
+- **Parent frame** tells a variant what to keep from the shot it branched from.
+- **Continuity** carries identity, geography, wardrobe, and props unless the brief says otherwise.
+- A reference titled **Mask**, **Depth**, or **Normal** can be passed into a ComfyUI workflow for controlled compositing or camera work.
+
+## 3D pre-vis
+
+Open **3D stage** from the inspector on an HTML frame. The pre-vis stage lets you place simple shapes, move a camera, and export stills such as depth and normal passes. Those passes can be saved as references and sent into a workflow, which helps keep camera and layout consistent when the final image is generated elsewhere.
+
+## Next
+
+Continue to [Timeline and playback](/docs/timeline) to arrange the shots you have made.
